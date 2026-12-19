@@ -201,6 +201,11 @@ header{
 }
 .poster_image_container{
     position: relative;
+    transition: 0.3s;
+}
+.poster_image_container:hover{
+    cursor: pointer;
+    transform: scale(1.05);
 }
 .popular_img_small{
     border-radius: 25px;
@@ -406,4 +411,28 @@ header{
 }
 .selected_header{
     color: #FF0000;
+}
+.genre_cards_container{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.genre_card{
+    width: 16%;
+    height: 140px;
+    border-radius: 10px;
+    transition: 0.3s;
+    background: linear-gradient(135deg, #1a0a0a 0%, #3d1010 100%);
+    box-sizing: border-box;
+    padding: 10px;
+    transition: 0.3s;
+}
+.genre_card:hover{
+    cursor: pointer;
+    transform: scale(1.05);
+}
+.genre_emoji{
+    font-size: 30px;
+    margin-top: 10px;
+    margin-bottom: 6px;
 }

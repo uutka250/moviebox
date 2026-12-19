@@ -1,3 +1,4 @@
+// ПЕРЕД ТИМ ЯК ВИКЛИКАТИ renderMovieCards, ДО КОЖНОГО ЕЛЕМЕНТА ДОДАЄМО ВЛАСТИВІСТЬ ОБ'ЄКТА media_type = "movie" АБО "tv" І В renderMovieCards ПЕРЕДАЄМО ЙОГО В loadMovie
 let posterSection = document.querySelector(".popular_poster_container")
 let popularText = document.querySelector(".popular_name")
 let allInfoCont = document.querySelector(".descr_container")
@@ -15,6 +16,9 @@ let searchButton = document.querySelector(".search_logo_container")
 let headerHome = document.querySelectorAll(".header_home")
 let headerMovies = document.querySelector(".header_movies")
 let headerTv = document.querySelector(".header_series")
+let headerGenres = document.querySelector(".header_genres")
+let movieGenresContainer = document.querySelector(".movie_genres")
+let seriesGenresContainer = document.querySelector(".series_genres")
 let moviesInitialized = false;
 const options = {
   method: 'GET',
@@ -43,6 +47,18 @@ headerHome.forEach(el => {
     el.classList.add("selected_header")
     console.log("clicked");
   })
+})
+headerGenres.addEventListener("click", () => {
+  showPage("genrespage", "header_genres")
+  headerGenres.classList.add("selected_header")
+  fetch(`https://api.themoviedb.org/3/genre/movie/list?language=en`, options)
+  .then(res => res.json())
+  .then((data) => renderGenres(data.genres, "movie"))
+
+  fetch(`https://api.themoviedb.org/3/genre/tv/list?language=en`, options)
+  .then(res => res.json())
+  .then((data) => renderGenres(data.genres, "tv"))
+
 })
 function showPage(id, activeItem = null) {
   let allPages = document.querySelectorAll(".page")
@@ -129,6 +145,7 @@ function loadAllGenres(movieGenres) {
     .then(res => {
       let allGenres = res.genres.concat(movieGenres)
       let allFilteredGenres = [...new Map(allGenres.map(item => [item.id, item])).values()]
+      console.log(allFilteredGenres);
       return allFilteredGenres
     })
 }
@@ -329,7 +346,72 @@ if(companies.childElementCount == 0){
 // const result = res.json()
 
 // loadGenre -> loadAllGennre 
+const emojiList = {
+  10759: "⚡",
+  16: "🎨",
+  35: "😂",
+  80: "🔪",
+  99: "📹",
+  18: "🎭",
+  10751: "👨‍👩‍👧‍👦",
+  10762: "🍭",
+  9648: "🔮",
+  10763: "📰",
+  10764: "🌍",
+  10765: "👽",
+  10766: "🥂",
+  10767: "💬",
+  10768: "💥",
+  37: "🤠",
+  28: "⚡",
+  12: "🧭",
+  14: "🏰",
+  36: "🏛️",
+  27: "👻",
+  10402: "𝄞",
+  10749: "💌",
+  878: "👽",
+  10770: "📺",
+  53: "😱",
+  10752: "💥",  
+}
 
+function renderGenres(genresList, mediaType = "movie") {
+  let title = mediaType == "movie" ? "Movies" : "Series"
+  let titleElement = document.createElement("h2")
+  titleElement.textContent = title
+  mediaType == "movie" ? movieGenresContainer.innerHTML = "" : seriesGenresContainer.innerHTML = ""
+  mediaType == "movie" ? movieGenresContainer.appendChild(titleElement) : seriesGenresContainer.appendChild(titleElement)
+  let cardsContainer = document.createElement("div")
+  mediaType == "movie" ? movieGenresContainer.appendChild(cardsContainer) : seriesGenresContainer.appendChild(cardsContainer)
+  cardsContainer.classList.add("genre_cards_container")
+  genresList.forEach((genre) => {
+    console.log(genre,mediaType);
+    let emoji = emojiList[genre.id]
+    let genreCard = document.createElement("div")
+    genreCard.classList.add("genre_card")
+    let genreText = document.createElement("p")
+    let genreEmoji = document.createElement("p")
+    genreEmoji.textContent = emoji
+    genreText.textContent = genre.name
+    genreEmoji.classList.add("genre_emoji")
+    genreText.classList.add("genre_text")
+    cardsContainer.appendChild(genreCard)
+    genreCard.appendChild(genreEmoji)
+    genreCard.appendChild(genreText)
+    genreCard.addEventListener("click", () => {
+      showPage("allmoviespage", mediaType == "movie" ? "header_movies" : "header_series")
+      fetch(`https://api.themoviedb.org/3/discover/${mediaType}?with_genres=${genre.id}&language=en-US`, options)
+      .then(res => res.json())
+      .then((data) => {
+        data.results.forEach(el => {
+          el.media_type = mediaType
+        })
+        renderMovieCards(data.results, true)
+      })
+    })
+  })
+}
 async function renderMovieCards(movieList, viewAll = false){
   let moviePosterCounter = 0
   console.log(moviePosterCounter);
